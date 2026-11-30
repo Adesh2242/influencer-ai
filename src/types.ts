@@ -143,6 +143,17 @@ export interface Creator {
   /** score 0-100 (higher = safer). */
   brandSafety: { score: number; flags: string[] };
   rates: RateCard;
+  /**
+   * Paid placements the creator disclosed on YouTube, out of the videos sampled. This is the
+   * creator's own declaration through YouTube's paid-product-placement flag, not an inference, so
+   * it is one of the few commercial facts here that is measured rather than modelled.
+   *
+   * It says how often they run sponsored content, never with whom: the brand behind a placement is
+   * not exposed by any API, and a brand name in a creator's own text is almost always topical
+   * rather than commercial — a motovlogger reviewing a Bajaj reads identically to one paid by
+   * Bajaj. Absent on records stored before this field existed.
+   */
+  sponsoredDisclosure?: { count: number; sampleSize: number };
   collaborations: Collaboration[];
   /** Probability (0..1) the creator replies to a brand enquiry. */
   responseRate: number;

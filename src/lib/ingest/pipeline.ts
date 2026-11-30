@@ -247,6 +247,7 @@ export function toCreator(
     // content" — an assurance about a real person that nobody had checked.
     brandSafety: { score: 0, flags: [BRAND_SAFETY_NOT_ASSESSED] },
     rates: { reel: 0, story: 0, post: 0, video: null },
+    sponsoredDisclosure: { count: content.sponsoredCount, sampleSize: content.sampleSize },
     collaborations: [],
     responseRate: 0.5,
     avgTurnaroundDays: 7,

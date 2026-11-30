@@ -2,7 +2,9 @@ import { CircleAlert, CircleCheck, Clock, Reply } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/Card";
 import { ScoreRing } from "@/components/ui/Score";
 import { authenticityBand, BAND_LABEL, isBrandSafetyAssessed } from "@/lib/ingest/estimate";
+import { sponsorshipLoad } from "@/lib/sponsorship";
 import { formatPercent, formatShare } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import type { Creator } from "@/types";
 import { plural } from "./helpers";
 
@@ -30,6 +32,7 @@ function Flags({ flags, clean }: { flags: string[]; clean: string }) {
 export function TrustSection({ creator }: { creator: Creator }) {
   const { authenticity, brandSafety } = creator;
   const assessed = isBrandSafetyAssessed(brandSafety);
+  const sponsorship = sponsorshipLoad(creator);
 
   return (
     <Card>
@@ -77,6 +80,44 @@ export function TrustSection({ creator }: { creator: Creator }) {
               <p className="text-sm text-slate-600">
                 Not assessed. Nothing here has watched this creator&rsquo;s videos or read their comments, so
                 treat brand safety as an open question and review a few recent uploads before you sign.
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div className="flex items-start gap-4">
+          <div
+            className={cn(
+              "flex size-16 shrink-0 flex-col items-center justify-center rounded-full border-2 text-sm font-bold",
+              sponsorship.sampleSize === 0
+                ? "border-dashed border-slate-300 text-slate-400"
+                : sponsorship.heavy
+                  ? "border-amber-400 text-amber-700"
+                  : "border-slate-300 text-slate-700",
+            )}
+          >
+            {sponsorship.sampleSize === 0 ? "n/a" : `${sponsorship.count}/${sponsorship.sampleSize}`}
+          </div>
+          <div className="min-w-0 space-y-2">
+            <h3 className="text-sm font-semibold text-slate-900">Sponsored content</h3>
+            {sponsorship.sampleSize === 0 ? (
+              <p className="text-sm text-slate-600">No videos were sampled for this creator.</p>
+            ) : (
+              <p className="text-sm text-slate-600">
+                {sponsorship.count === 0 ? (
+                  <>None of their last {sponsorship.sampleSize} videos declared a paid placement.</>
+                ) : (
+                  <>
+                    <span className={cn("font-semibold", sponsorship.heavy ? "text-amber-800" : "text-slate-900")}>
+                      {sponsorship.count} of their last {sponsorship.sampleSize} videos
+                    </span>{" "}
+                    carried a paid placement the creator declared on YouTube.
+                    {sponsorship.heavy ? " A feed that is mostly advertising earns less trust for the next brand in it." : ""}
+                  </>
+                )}{" "}
+                <span className="text-slate-500">
+                  Which brands is not available: no platform exposes the advertiser behind a placement.
+                </span>
               </p>
             )}
           </div>

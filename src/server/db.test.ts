@@ -139,3 +139,17 @@ describe("brand safety stored before it was made honest", () => {
     expect(source).toMatch(/brandSafety'->>'score'\)::int <> 0/);
   });
 });
+
+describe("the disclosed paid-placement count", () => {
+  const source = readFileSync(new URL("./db.ts", import.meta.url), "utf8");
+
+  /**
+   * The counts were captured at ingestion all along but sat in record.content, which the browser
+   * never receives — it is served record.creator alone. Moving them at ingestion only would have
+   * left every existing record without them, which is the mistake three earlier repairs made.
+   */
+  it("backfills onto records stored before the field existed", () => {
+    expect(source).toContain("reconcileSponsoredDisclosure");
+    expect(source).toMatch(/'sponsoredDisclosure' is null/);
+  });
+});

@@ -145,6 +145,17 @@ const LIMITATIONS: { title: string; description: string }[] = [
       "so the age, gender and city splits here are modelled from reach and labelled as estimates.",
   },
   {
+    title: "We can tell you how often a creator runs ads, never for whom.",
+    description:
+      "YouTube lets a creator declare a paid placement on a video, and that declaration is shown here as a " +
+      "count: 24 of their last 25 videos, say. The advertiser behind it is not exposed by any API. Reading " +
+      "brand names out of a creator's own text does not recover it either — measured against this catalogue, " +
+      "a scan for a hundred well-known Indian brands matched 9% of creators, a third of those on the word " +
+      "\"lifestyle\" used as a niche, and most of the rest were car channels discussing a manufacturer rather " +
+      "than paid by one. So there is no competitor cooling-off check here, because there is no honest way to " +
+      "build one.",
+  },
+  {
     title: "Estimates are not quotes.",
     description:
       "Fees, reach and engagement are planning heuristics. Real rates depend on the creator, the format, usage rights, exclusivity and timing.",

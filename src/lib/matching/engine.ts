@@ -38,6 +38,7 @@ import type {
 } from "../../types";
 import { statusOf } from "../ingest/commercial";
 import { estimateRate } from "../pricing";
+import { sponsorshipLoad } from "../sponsorship";
 import { BRAND_SAFETY_NOT_ASSESSED } from "../ingest/estimate";
 import { briefTextProfile, creatorTextProfile, sharedKeywords, textSimilarity, type TextProfile } from "./text";
 
@@ -617,6 +618,11 @@ function warningsFor(creator: Creator, context: BriefContext, estimate: Estimate
       `${formatINRCompact(estimate.cost)} per ${DELIVERABLE_NOUN[context.brief.deliverable].one} is ${(estimate.cost / context.perCreatorBudget).toFixed(1)}x your ${formatINRCompact(context.perCreatorBudget)} per-creator budget`,
     );
   }
+  // A feed that is mostly advertising is a real risk to a brand-equity campaign, and this is the
+  // creator's own disclosure rather than an inference.
+  const sponsorship = sponsorshipLoad(creator);
+  if (sponsorship.heavy && sponsorship.summary) warnings.push(sponsorship.summary);
+
   const priced = estimateRate(creator, context.brief.deliverable);
   if (priced.caution) warnings.push(priced.caution);
   if (creator.responseRate < 0.5) warnings.push(`Replies to about ${percent(creator.responseRate)} of brand enquiries`);

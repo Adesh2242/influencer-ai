@@ -117,6 +117,7 @@ export async function migrate(client?: PoolClient): Promise<void> {
   await reconcileBookable(runner);
   await reconcileNiches(runner);
   await reconcileBrandSafety(runner);
+  await reconcileSponsoredDisclosure(runner);
 }
 
 /**
@@ -203,6 +204,36 @@ async function reconcileBrandSafety(runner: { query: Pool["query"] }): Promise<v
     await runner.query("update creators set record = $2 where id = $1", [row.id, JSON.stringify(wellFormedDeep(record))]);
   }
   console.log(`[db] cleared ${rows.length} fabricated brand-safety score(s)`);
+}
+
+/**
+ * Copies each stored record's disclosed paid-placement count onto the creator itself.
+ *
+ * The figures were already captured at ingestion and sat in record.content, which the UI never
+ * receives: the browser is served record.creator alone. Rather than reshape what the client
+ * fetches, the two numbers move onto the creator, where every other displayable fact lives.
+ *
+ * Done as a backfill because a change made only at ingestion reaches no existing record. Three
+ * repairs this month followed that shape before the pattern was obvious; this one does not.
+ */
+async function reconcileSponsoredDisclosure(runner: { query: Pool["query"] }): Promise<void> {
+  const { rows } = await runner.query<{ id: string; record: SourcedCreator }>(
+    "select id, record from creators where record->'creator'->'sponsoredDisclosure' is null",
+  );
+  if (rows.length === 0) return;
+
+  for (const row of rows) {
+    const content = row.record.content;
+    const record: SourcedCreator = {
+      ...row.record,
+      creator: {
+        ...row.record.creator,
+        sponsoredDisclosure: { count: content?.sponsoredCount ?? 0, sampleSize: content?.sampleSize ?? 0 },
+      },
+    };
+    await runner.query("update creators set record = $2 where id = $1", [row.id, JSON.stringify(wellFormedDeep(record))]);
+  }
+  console.log(`[db] carried disclosed paid placements onto ${rows.length} creator record(s)`);
 }
 
 const UPSERT = `insert into creators (
