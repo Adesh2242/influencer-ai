@@ -24,3 +24,7 @@ npm-debug.log*
 .idea/
 
 dist-server/
+
+# Catalogue exports: 756 named creators with handles, channel URLs and modelled fees.
+# Real people, so the data stays out of version control and is handed over directly instead.
+export/
